@@ -29,29 +29,30 @@ jobs:
             target: Android64
 
     steps:
-      - name: Descargar repositorio
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Compilar mod
+      - name: Build
         uses: geode-sdk/build-geode-mod@main
         with:
-          combine: true
+          path: dificultades-arriba
           target: ${{ matrix.config.target }}
+          combine: true
           build-config: Release
 
   package:
-    name: Empaquetar mod
+    name: Combine builds
     runs-on: ubuntu-latest
     needs: build
 
     steps:
-      - name: Combinar plataformas
+      - name: Combine
         uses: geode-sdk/build-geode-mod/combine@main
-        id: build
+        id: combine
 
-      - name: Subir archivo GEODE
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: Dificultades-Arriba
-          path: ${{ steps.build.outputs.build-output }}
+          path: ${{ steps.combine.outputs.build-output }}
           if-no-files-found: error
