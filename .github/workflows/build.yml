@@ -9,8 +9,8 @@ on:
 
 jobs:
   build:
-    name: Build ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
+    name: ${{ matrix.config.name }}
 
     strategy:
       fail-fast: false
@@ -35,22 +35,20 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           path: ./dificultades-arriba
-          target: ${{ matrix.config.target }}
           combine: true
+          target: ${{ matrix.config.target }}
 
   package:
-    name: Package GEODE
     runs-on: ubuntu-latest
     needs: build
+    name: Package mod
 
     steps:
-      - name: Combine builds
-        uses: geode-sdk/build-geode-mod/combine@main
-        id: combine
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
 
-      - name: Upload GEODE
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Dificultades-Arriba
-          path: ${{ steps.combine.outputs.build-output }}
+          path: ${{ steps.build.outputs.build-output }}
           if-no-files-found: error
