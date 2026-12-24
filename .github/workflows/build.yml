@@ -20,11 +20,10 @@ jobs:
           target: Android64
           sdk: given
           use-cpm-cache: false
-          ccache-variant: ''
 
       - name: Upload GEODE
         uses: actions/upload-artifact@v5
         with:
-          name: Dificultades-Arriba
+          name: Dificultades-Arriba-Android64
           path: ${{ steps.build.outputs.build-output }}
           if-no-files-found: error
