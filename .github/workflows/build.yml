@@ -9,13 +9,11 @@ on:
 
 jobs:
   build:
-    name: Build ${{ matrix.config.name }}
-    runs-on: ${{ matrix.config.os }}
-
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        config:
+        include:
           - name: Windows
             os: windows-latest
             target: Win64
@@ -28,31 +26,29 @@ jobs:
             os: ubuntu-latest
             target: Android64
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    name: ${{ matrix.name }}
 
-      - name: Build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build mod
         uses: geode-sdk/build-geode-mod@main
         with:
-          path: dificultades-arriba
-          target: ${{ matrix.config.target }}
+          sdk: given
           combine: true
+          target: ${{ matrix.target }}
           build-config: Release
 
   package:
-    name: Combine builds
     runs-on: ubuntu-latest
     needs: build
 
     steps:
-      - name: Combine
-        uses: geode-sdk/build-geode-mod/combine@main
-        id: combine
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
 
-      - name: Upload
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Dificultades-Arriba
-          path: ${{ steps.combine.outputs.build-output }}
+          path: ${{ steps.build.outputs.build-output }}
           if-no-files-found: error
