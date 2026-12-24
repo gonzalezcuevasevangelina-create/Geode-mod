@@ -20,4 +20,7 @@ jobs:
           sdk: given
           path: ./dificultades-arriba
           upload: true
+          use-action-cache: false
+          save-action-cache: false
+          use-sccache: false
           
