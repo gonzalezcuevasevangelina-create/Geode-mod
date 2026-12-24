@@ -23,7 +23,7 @@ jobs:
           ccache-variant: ''
 
       - name: Upload GEODE
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Dificultades-Arriba
           path: ${{ steps.build.outputs.build-output }}
