@@ -19,7 +19,6 @@ jobs:
         with:
           target: android64
           path: ./dificultades-arriba
+          sdk: given
           upload: true
-          use-action-cache: false
-          use-sccache: false
           
