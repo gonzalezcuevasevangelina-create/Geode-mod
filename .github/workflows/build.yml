@@ -1,5 +1,4 @@
-
-name: Build Dificultades Arriba
+name: Compilar mod v2
 
 on:
   workflow_dispatch:
@@ -7,16 +6,37 @@ on:
 
 jobs:
   build:
-    name: Android64
-    runs-on: ubuntu-latest
-
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Android64, os: ubuntu-latest, target: Android64 }
+          - { name: Android32, os: ubuntu-latest, target: Android32 }
+          - { name: Windows, os: windows-latest, target: '' }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
-      - name: Build Android64
-        uses: geode-sdk/build-geode-mod-docker@v1
+      - name: Revisar archivos
+        shell: bash
+        run: |
+          falta=0
+          for f in mod.json CMakeLists.txt about.md logo.png src/main.cpp resources/nuevo_extreme.png; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Falta el archivo $f"
+              falta=1
+            fi
+          done
+          exit $falta
+
+      - name: Compilar
+        id: build
+        uses: geode-sdk/build-geode-mod@main
         with:
-          target: android64
-          upload: true
-          
+          target: ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-${{ matrix.name }}
+          path: ${{ steps.build.outputs.build-output }}
